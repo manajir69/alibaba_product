@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>Alibaba Importer — Settings</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f7f8fa; color: #333; margin: 0; padding: 0; }
+  .header { background: linear-gradient(135deg, #e44d26, #f16529); color: #fff; padding: 16px 24px; }
+  .header h1 { font-size: 18px; font-weight: 700; margin: 0; }
+  .header p  { font-size: 13px; opacity: .85; margin: 4px 0 0; }
+  .container { max-width: 520px; margin: 24px auto; padding: 0 16px; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 24px; margin-bottom: 20px; }
+  .card h2 { font-size: 15px; margin: 0 0 16px; color: #222; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: #555; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .4px; }
+  .field input { width: 100%; padding: 9px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; color: #333; }
+  .field input:focus { outline: none; border-color: #e44d26; box-shadow: 0 0 0 3px rgba(228,77,38,.15); }
+  .field .hint { font-size: 12px; color: #888; margin-top: 5px; line-height: 1.5; }
+  .btn { padding: 10px 24px; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-save  { background: #e44d26; color: #fff; }
+  .btn-save:hover { background: #c0392b; }
+  .btn-test  { background: #eee; color: #333; margin-left: 8px; }
+  .btn-test:hover { background: #ddd; }
+  .notice { padding: 10px 14px; border-radius: 6px; font-size: 13px; margin-top: 12px; display: none; }
+  .notice.success { background: #edfaef; border-left: 4px solid #27ae60; color: #145a32; display: block; }
+  .notice.error   { background: #fdf2f2; border-left: 4px solid #e74c3c; color: #721c24; display: block; }
+  .steps { list-style: none; padding: 0; }
+  .steps li { display: flex; gap: 12px; margin-bottom: 14px; font-size: 13px; line-height: 1.6; }
+  .step-num { background: #e44d26; color: #fff; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>⚙️ Alibaba Importer Settings</h1>
+  <p>WordPress site-এর সাথে connect করুন</p>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>🔗 WordPress Connection</h2>
+
+    <div class="field">
+      <label>WordPress Site URL</label>
+      <input type="url" id="wp-url" placeholder="https://yoursite.com">
+      <div class="hint">আপনার WordPress site-এর URL (https সহ)</div>
+    </div>
+
+    <div class="field">
+      <label>API Key</label>
+      <input type="text" id="api-key" placeholder="WP Plugin থেকে copy করুন">
+      <div class="hint">
+        WordPress Dashboard → WooCommerce → 📦 Alibaba Importer → 🔌 Chrome Extension tab থেকে API Key copy করুন।
+      </div>
+    </div>
+
+    <button class="btn btn-save" id="btn-save">💾 Save</button>
+    <button class="btn btn-test" id="btn-test">🔌 Connection Test</button>
+
+    <div class="notice" id="notice"></div>
+  </div>
+
+  <div class="card">
+    <h2>📖 কীভাবে Setup করবেন</h2>
+    <ul class="steps">
+      <li>
+        <div class="step-num">1</div>
+        <div>WordPress Dashboard → WooCommerce → <strong>📦 Alibaba Importer</strong> → <strong>🔌 Chrome Extension</strong> tab-এ যান।</div>
+      </li>
+      <li>
+        <div class="step-num">2</div>
+        <div><strong>WordPress URL</strong> ও <strong>API Key</strong> copy করুন এবং উপরের form-এ paste করুন।</div>
+      </li>
+      <li>
+        <div class="step-num">3</div>
+        <div><strong>Save</strong> করুন, তারপর <strong>Connection Test</strong> করুন।</div>
+      </li>
+      <li>
+        <div class="step-num">4</div>
+        <div>Alibaba-র যেকোনো product পেজে যান → extension icon click করুন → <strong>Import করুন!</strong></div>
+      </li>
+    </ul>
+  </div>
+
+</div>
+
+<script src="settings.js"></script>
+</body>
+</html>

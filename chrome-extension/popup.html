@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alibaba → WooCommerce</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; width: 380px; min-height: 200px; background: #f7f8fa; color: #333; font-size: 13px; }
+
+  .header { background: linear-gradient(135deg, #e44d26, #f16529); color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 14px; font-weight: 700; }
+  .header-sub { font-size: 11px; opacity: .8; margin-top: 2px; }
+  .settings-link { color: rgba(255,255,255,.8); font-size: 11px; text-decoration: none; cursor: pointer; }
+  .settings-link:hover { color: #fff; }
+
+  .body { padding: 14px; }
+
+  /* States */
+  .state { display: none; }
+  .state.active { display: block; }
+
+  /* Loading */
+  .loading { text-align: center; padding: 30px 0; color: #666; }
+  .spinner { width: 32px; height: 32px; border: 3px solid #eee; border-top-color: #e44d26; border-radius: 50%; animation: spin .7s linear infinite; margin: 0 auto 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Not configured */
+  .not-configured { text-align: center; padding: 20px; }
+  .not-configured p { color: #555; margin-bottom: 12px; line-height: 1.6; }
+
+  /* Product preview */
+  .product-preview { }
+  .images-row { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
+  .thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; border: 2px solid #ddd; cursor: pointer; flex-shrink: 0; }
+  .thumb.selected { border-color: #e44d26; }
+  .no-images { background: #f0f0f0; border-radius: 6px; padding: 16px; text-align: center; color: #999; font-size: 12px; margin-bottom: 12px; }
+
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 11px; font-weight: 600; color: #666; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .4px; }
+  .field input, .field textarea, .field select {
+    width: 100%; padding: 7px 10px; border: 1px solid #ddd; border-radius: 5px;
+    font-size: 13px; color: #333; background: #fff; font-family: inherit;
+  }
+  .field textarea { resize: vertical; height: 70px; }
+  .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: #e44d26; box-shadow: 0 0 0 2px rgba(228,77,38,.15); }
+
+  .price-row { display: flex; gap: 8px; }
+  .price-row .field { flex: 1; }
+
+  /* Buttons */
+  .btn { width: 100%; padding: 10px; border: none; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 4px; transition: background .15s; }
+  .btn-primary { background: #e44d26; color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #c0392b; }
+  .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+  .btn-secondary { background: #eee; color: #333; }
+  .btn-secondary:hover { background: #ddd; }
+  .btn-settings { background: #0073aa; color: #fff; }
+  .btn-settings:hover { background: #005f8d; }
+
+  /* Success */
+  .success-card { background: #edfaef; border: 1px solid #a3d9ac; border-radius: 8px; padding: 16px; text-align: center; }
+  .success-icon { font-size: 32px; margin-bottom: 8px; }
+  .success-card h2 { font-size: 14px; color: #145a32; margin-bottom: 8px; }
+  .success-links { display: flex; gap: 8px; margin-top: 12px; }
+  .success-links a { flex: 1; padding: 7px; background: #27ae60; color: #fff; border-radius: 5px; text-decoration: none; font-size: 12px; font-weight: 600; text-align: center; }
+  .success-links a.secondary { background: #eee; color: #333; }
+
+  /* Error */
+  .error-card { background: #fdf2f2; border: 1px solid #f5c6cb; border-radius: 8px; padding: 14px; color: #721c24; font-size: 12px; line-height: 1.6; margin-bottom: 10px; }
+
+  /* Info bar */
+  .info-bar { font-size: 11px; color: #888; text-align: center; margin-top: 8px; }
+  .img-count { font-size: 11px; color: #888; margin-top: 4px; }
+
+  .divider { border: none; border-top: 1px solid #eee; margin: 12px 0; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>📦 Alibaba → WooCommerce</h1>
+    <div class="header-sub" id="site-label">Loading...</div>
+  </div>
+  <a class="settings-link" id="open-settings">⚙️ Settings</a>
+</div>
+
+<div class="body">
+
+  <!-- STATE: Loading -->
+  <div class="state active" id="state-loading">
+    <div class="loading">
+      <div class="spinner"></div>
+      <div>Product data scrape করছি...</div>
+    </div>
+  </div>
+
+  <!-- STATE: Not Configured -->
+  <div class="state" id="state-not-configured">
+    <div class="not-configured">
+      <div style="font-size:36px;margin-bottom:12px">🔧</div>
+      <p>প্রথমে WordPress site URL ও API Key দিন।</p>
+      <button class="btn btn-settings" id="btn-go-settings">⚙️ Settings খুলুন</button>
+    </div>
+  </div>
+
+  <!-- STATE: Not on Product Page -->
+  <div class="state" id="state-not-product">
+    <div class="not-configured">
+      <div style="font-size:36px;margin-bottom:12px">🛒</div>
+      <p>Alibaba-র কোনো <strong>product পেজ</strong>-এ যান,<br>তারপর এই extension টা click করুন।</p>
+      <p style="margin-top:8px;font-size:11px;color:#999;">Supported: alibaba.com, aliexpress.com</p>
+    </div>
+  </div>
+
+  <!-- STATE: Product Preview -->
+  <div class="state" id="state-product">
+
+    <div id="images-container"></div>
+
+    <div class="field">
+      <label>Product Title</label>
+      <input type="text" id="f-title" placeholder="Title...">
+    </div>
+
+    <div class="field">
+      <label>Description</label>
+      <textarea id="f-description" placeholder="Description..."></textarea>
+    </div>
+
+    <div class="price-row">
+      <div class="field">
+        <label>Alibaba Cost Price ($)</label>
+        <input type="number" id="f-price" step="0.01" min="0" placeholder="0.00">
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select id="f-status">
+          <option value="draft">Draft</option>
+          <option value="publish">Publish</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label><input type="checkbox" id="f-import-images" checked style="width:auto;margin-right:5px">Images download করো (Media Library-তে)</label>
+    </div>
+
+    <div id="error-box" style="display:none"></div>
+
+    <button class="btn btn-primary" id="btn-import">⬇️ WooCommerce-এ Import করুন</button>
+    <button class="btn btn-secondary" id="btn-rescrape" style="margin-top:6px">🔄 আবার Scrape করুন</button>
+
+    <div class="info-bar">
+      Markup setting WP plugin-এ আছে • Draft-এ যাবে → review → publish
+    </div>
+  </div>
+
+  <!-- STATE: Success -->
+  <div class="state" id="state-success">
+    <div class="success-card">
+      <div class="success-icon">✅</div>
+      <h2>Product import হয়েছে!</h2>
+      <div id="success-title" style="font-size:12px;color:#555;margin-bottom:4px"></div>
+      <div class="success-links">
+        <a id="edit-link" href="#" target="_blank">✏️ Edit করুন</a>
+        <a id="view-link" href="#" target="_blank" class="secondary">👁️ দেখুন</a>
+      </div>
+    </div>
+    <button class="btn btn-secondary" id="btn-import-another" style="margin-top:10px">📦 আরেকটা Import করুন</button>
+  </div>
+
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

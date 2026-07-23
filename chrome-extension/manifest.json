@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Alibaba → WooCommerce Importer",
+  "version": "1.0.3",
+  "description": "Alibaba product page scrape করে সরাসরি WooCommerce-এ import করুন।",
+  "permissions": ["activeTab", "storage", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "WooCommerce-এ Import করুন",
+    "default_icon": {
+      "16":  "icon16.png",
+      "48":  "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "options_page": "settings.html",
+  "icons": {
+    "16":  "icon16.png",
+    "48":  "icon48.png",
+    "128": "icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.alibaba.com/*", "*://*.aliexpress.com/*", "*://*.amazon.com/*", "*://*.ebay.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
